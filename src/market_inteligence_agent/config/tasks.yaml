@@ -1,0 +1,52 @@
+scrape_web_task:
+  description: >
+    Scrape the web for the latest 20–30 relevant articles, news items, or
+    press releases about the specified topic or competitors. Extract
+    titles, publication dates, short summaries, and URLs.
+  expected_output: >
+    A JSON list of articles with {title, date, summary, url}.
+  agent: web_scraper
+
+analyze_trends_task:
+  description: >
+    Read the scraped articles and identify key market trends, competitor
+    moves, risks, and opportunities. Highlight both short-term and
+    long-term signals.
+  expected_output: >
+    A plain-language summary of key themes, with at least:
+    - Top 3 trends
+    - Top 3 competitor highlights
+    - 2–3 risks or opportunities
+  agent: trend_analyst
+
+create_visualizations_task:
+  description: >
+    Using the analyzed trends, generate at least two visualizations:
+    1. A word cloud of the most frequent terms.
+    2. A bar chart or line chart showing trend frequency over time.
+  expected_output: >
+    Visuals that complement the trend analysis, exported as images.
+  agent: visualization_expert
+
+generate_report_task:
+  description: >
+    Combine the trend analysis and visualizations into a structured
+    market intelligence report. Organize it into sections:
+    - ## Market Overview
+    - ## Key Trends
+    - ## Competitor Highlights
+    - ## Risks & Opportunities
+    - ## Recommendations
+    Be sure to reference the generated visuals inside the report text:
+    - Refer to the word cloud as **Figure 1: Word Cloud of Frequent Terms**
+    - Refer to the trend chart as **Figure 2: Articles by Date**
+    Include links to scraped sources at the end of the report under a
+    section titled ## References.
+  expected_output: >
+    A markdown-formatted Market Intelligence Report including:
+    - Executive summary
+    - Structured sections
+    - Figure references (Word Cloud, Trend Chart)
+    - Hyperlinks to sources
+    - Final recommendations
+  agent: insights_reporter

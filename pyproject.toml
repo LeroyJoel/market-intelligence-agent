@@ -1,0 +1,33 @@
+[project]
+name = "market_inteligence_agent"
+version = "0.1.0"
+description = "market_inteligence_agent using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]>=0.152.0,<1.0.0",
+    "streamlit",
+    "requests",
+    "beautifulsoup4",
+    "matplotlib",
+    "wordcloud",
+    "pandas",
+    "seaborn",
+    "reportlab",
+    "markdown2",
+    "scraper"
+]
+
+[project.scripts]
+market_inteligence_agent = "market_inteligence_agent.main:run"
+run_crew = "market_inteligence_agent.main:run"
+train = "market_inteligence_agent.main:train"
+replay = "market_inteligence_agent.main:replay"
+test = "market_inteligence_agent.main:test"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
