@@ -1,88 +1,93 @@
-from crewai import Agent, Crew, Process, Task
-from crewai.project import CrewBase, agent, crew, task
-from crewai.agents.agent_builder.base_agent import BaseAgent
-from typing import List
+# crew.py - Standalone version for your current setup
+from crewai import Agent, Task, Crew, Process
+import os
 
-# Defining the MarketInteligenceAgent crew
-@CrewBase
-class MarketInteligenceAgent():
-    """MarketInteligenceAgent crew"""
-
-    agents: List[BaseAgent]
-    tasks: List[Task]
-
-    # Learn more about YAML configuration files here:
-    # Agents: https://docs.crewai.com/concepts/agents#yaml-configuration-recommended
-    # Tasks: https://docs.crewai.com/concepts/tasks#yaml-configuration-recommended
+class MarketInteligenceAgent:
+    """Simple MarketIntelligenceAgent that works without complex configuration"""
     
-    # If you would like to add tools to your agents, you can learn more about it here:
-    # https://docs.crewai.com/concepts/agents#agent-tools
-    @agent
-    def web_scraper(self) -> Agent:
-        return Agent(
-            config=self.agents_config['web_scraper'], # type: ignore[index]
-            verbose=True
-        )
-
-    @agent
-    def trend_analyst(self) -> Agent:
-        return Agent(
-            config=self.agents_config['trend_analyst'], # type: ignore[index]
-            verbose=True
-        )
-    
-    @agent
-    def visualization_expert(self) -> Agent:
-        return Agent(
-            config=self.agents_config['visualization_expert'], # type: ignore[index]
-            verbose=True
-        )
-    
-    @agent
-    def insights_reporter(self) -> Agent:
-        return Agent(
-            config=self.agents_config['insights_reporter'], # type: ignore[index]
-            verbose=True
-        )
-
-    # To learn more about structured task outputs,
-    # task dependencies, and task callbacks, check out the documentation:
-    # https://docs.crewai.com/concepts/tasks#overview-of-a-task
-    @task
-    def scrape_web_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['scrape_web_task'], # type: ignore[index]
-        )
-    
-    @task
-    def analyze_trends_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['analyze_trends_task'], # type: ignore[index]
-        )
-    
-    @task
-    def create_visualizations_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['create_visualizations_task'], # type: ignore[index]
-        )
-
-    @task
-    def generate_report_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['generate_report_task'], # type: ignore[index]
-            output_file='report.md'
-        )
-
-    @crew
-    def crew(self) -> Crew:
-        """Creates the MarketInteligenceAgent crew"""
-        # To learn how to add knowledge sources to your crew, check out the documentation:
-        # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
-
-        return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
-            process=Process.sequential,
+    def __init__(self, config=None):
+        self.config = config
+        
+    def crew(self):
+        """Creates the MarketIntelligenceAgent crew with simple configuration"""
+        
+        # Define agents with inline configuration
+        trend_analyst = Agent(
+            role="Market Trend Analyst",
+            goal="Analyze scraped articles to identify market trends, competitor activities, and emerging opportunities",
+            backstory="""You are a seasoned market analyst with over 10 years of experience in identifying market trends, 
+                        analyzing competitor strategies, and spotting emerging opportunities. You have a keen eye for 
+                        patterns and can distill complex information into actionable insights.""",
             verbose=True,
-            # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
+            allow_delegation=False
+        )
+        
+        insights_reporter = Agent(
+            role="Market Intelligence Reporter", 
+            goal="Synthesize all analysis into a comprehensive, actionable market intelligence report",
+            backstory="""You are an experienced business intelligence reporter who excels at synthesizing complex market 
+                        data into clear, actionable reports. You have a talent for structuring information logically and 
+                        presenting recommendations that drive strategic decision-making.""",
+            verbose=True,
+            allow_delegation=False
+        )
+        
+        # Define tasks
+        analyze_trends_task = Task(
+            description="""
+            Analyze the provided articles about {topic} to identify key market trends, competitor moves, and opportunities.
+            
+            Articles to analyze: {articles}
+            
+            Focus on:
+            - Market trends and patterns
+            - Competitor activities and strategies  
+            - Emerging opportunities and threats
+            - Key industry developments
+            
+            Provide insights that will inform strategic decision-making.
+            """,
+            expected_output="""
+            A comprehensive analysis including:
+            - Top 3-5 market trends with supporting evidence
+            - Key competitor activities and their implications
+            - 2-3 major opportunities or risks identified
+            - Supporting quotes or data from the articles
+            """,
+            agent=trend_analyst
+        )
+        
+        generate_report_task = Task(
+            description="""
+            Create a comprehensive market intelligence report for {topic} based on the trend analysis.
+            
+            Structure the report with these sections:
+            - ## Executive Summary
+            - ## Market Overview  
+            - ## Key Trends
+            - ## Competitor Landscape
+            - ## Risks & Opportunities
+            - ## Strategic Recommendations
+            
+            Make the report actionable and professional. Include specific insights from the analyzed articles.
+            Reference that visualizations show word clouds and trend charts as Figure 1 and Figure 2.
+            """,
+            expected_output="""
+            A complete markdown-formatted market intelligence report with:
+            - Executive summary (2-3 paragraphs)
+            - Detailed analysis in each section
+            - Specific recommendations
+            - Professional formatting
+            - References to supporting data
+            """,
+            agent=insights_reporter,
+            context=[analyze_trends_task]
+        )
+        
+        # Create and return crew
+        return Crew(
+            agents=[trend_analyst, insights_reporter],
+            tasks=[analyze_trends_task, generate_report_task], 
+            process=Process.sequential,
+            verbose=True
         )
